@@ -1,0 +1,13 @@
+{
+  "id": "ba7012be-ff93-46d7-a50a-3565a9c8c144",
+  "title": "Prayer & Meditation",
+  "category": "devotional",
+  "start_datetime": "2025-10-25T17:00:00Z",
+  "end_datetime": "2025-10-25T20:00:00Z",
+  "location": "Quaker Meeting Hall, Muswell Hill",
+  "description": "A monthly prayer, meditation and discussion space for anyone with an interest in spirituality.\nReadings selected from major world faith scriptures.\nTea, coffee and nibbles.",
+  "is_recurring": true,
+  "recurrence_pattern": "monthly",
+  "days_of_week": ["Sunday"],
+  "week_of_month": "First"
+}

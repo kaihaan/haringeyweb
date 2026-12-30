@@ -1,19 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import { getPublishedItems, getAssetUrl } from '../lib/directus';
-import type { NewsArticle } from '../lib/directus';
 
-// Fetch news articles from Directus (with error handling)
-let newsArticles: NewsArticle[] = [];
-try {
-  newsArticles = await getPublishedItems<NewsArticle>('news');
-  // Sort by date descending (newest first)
-  newsArticles.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-} catch (error) {
-  console.warn('Could not fetch news articles:', error);
-  // newsArticles remains empty array, page will show "No News Articles Yet" message
+interface NewsArticle {
+  title: string;
+  slug: string;
+  date: string;
+  excerpt: string;
+  content: string;
+  image?: string;
+  category: string;
+  author?: string;
 }
+
+// There are no news articles yet, so the page shows its "No News Articles Yet"
+// message. Articles listed here are shown newest first.
+const newsArticles: NewsArticle[] = [];
 ---
 
 <BaseLayout title="News & Updates" description="Stay informed about community news, events, and stories from the Baháʼí community.">
@@ -48,7 +50,7 @@ try {
 
         <div class="grid gap-8">
           {newsArticles.map((article) => {
-            const imageUrl = article.image ? getAssetUrl(article.image) : null;
+            const imageUrl = article.image ?? null;
             return (
               <article class="bg-base-200 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
                 <div class="md:flex">

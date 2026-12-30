@@ -5,17 +5,18 @@
  * Zero dependencies (plain Node + fetch), so it runs anywhere with `npm run test:e2e:deployed`.
  *
  * Env vars:
- *   DEPLOY_URL                        Base URL to test (default: production custom domain)
+ *   DEPLOY_URL                        Base URL to test (default: production custom domain).
+ *                                     Use the www address: the bare domain redirects to it.
  *   VERCEL_AUTOMATION_BYPASS_SECRET   Optional. If the deployment has Vercel Deployment
  *                                     Protection on, set this to the "Protection Bypass for
  *                                     Automation" secret so the test can reach protected routes.
  *
  * Examples:
- *   DEPLOY_URL=https://haringeybahai.org.uk npm run test:e2e:deployed
+ *   DEPLOY_URL=https://www.haringeybahai.org.uk npm run test:e2e:deployed
  *   DEPLOY_URL=https://<preview>.vercel.app VERCEL_AUTOMATION_BYPASS_SECRET=xxx npm run test:e2e:deployed
  */
 
-const BASE = (process.env.DEPLOY_URL || 'https://haringeybahai.org.uk').replace(/\/$/, '');
+const BASE = (process.env.DEPLOY_URL || 'https://www.haringeybahai.org.uk').replace(/\/$/, '');
 const BYPASS = process.env.VERCEL_AUTOMATION_BYPASS_SECRET || '';
 
 const headers = BYPASS ? { 'x-vercel-protection-bypass': BYPASS } : {};
@@ -55,9 +56,33 @@ async function main() {
   assertType('/events.ics', pub, 'text/calendar');
   pub.body.startsWith('BEGIN:VCALENDAR') ? ok('/events.ics is a valid VCALENDAR') : bad('/events.ics is not a VCALENDAR');
 
-  // 3. The members' area was removed (2026-12-30). Its routes must be gone,
+  // 3. Key routes load as HTML and show content from src/content.
+  console.log('3. Key routes and content');
+  pub.body.includes('SUMMARY:Prayer & Meditation')
+    ? ok('/events.ics lists the recurring Prayer & Meditation event')
+    : bad('/events.ics has no Prayer & Meditation event (content missing?)');
+  const routes = [
+    ['/events', 'Community Events'],
+    ['/events/ba7012be-ff93-46d7-a50a-3565a9c8c144', 'Quaker Meeting Hall'],
+    ['/devotional/prayers', 'Is there any Remover of difficulties'],
+    ['/devotional/prayers/321fdc83-f5d1-4a12-a2c9-cb51031e89fb', 'Is there any Remover of difficulties'],
+    ['/study', 'Baháʼí Reference Library'],
+    ['/news', 'News'],
+    ['/about', 'Bah'],
+    ['/contact', 'Contact'],
+  ];
+  for (const [path, expected] of routes) {
+    const r = await get(path, { redirect: 'follow' });
+    if (r.status !== 200) { bad(`${path} returned ${r.status}`); continue; }
+    assertType(path, r, 'text/html');
+    r.body.includes(expected)
+      ? ok(`${path} contains "${expected}"`)
+      : bad(`${path} does not contain "${expected}"`);
+  }
+
+  // 4. The members' area was removed (2026-12-30). Its routes must be gone,
   //    not left behind as a login form or an open feed.
-  console.log('3. Members area is removed');
+  console.log('4. Members area is removed');
   for (const path of ['/members/login', '/members/events', '/members/feed/not-a-real-token.ics']) {
     const res = await get(path, { redirect: 'follow' });
     res.status === 404

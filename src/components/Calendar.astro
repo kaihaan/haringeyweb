@@ -1,5 +1,5 @@
 ---
-import type { EventOccurrence } from '../lib/directus';
+import type { EventOccurrence } from '../lib/content';
 
 interface Props {
   occurrences: EventOccurrence[];
@@ -44,7 +44,7 @@ const getDayOfWeek = (date: Date) => {
                 {getDayOfWeek(occurrence.occurrence_date)}
               </div>
               <div class="text-2xl font-bold text-primary">
-                {occurrence.occurrence_date.getDate()}
+                {occurrence.occurrence_date.toLocaleDateString('en-GB', { day: 'numeric', timeZone: 'Europe/London' })}
               </div>
             </div>
           </div>

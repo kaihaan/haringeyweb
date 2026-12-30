@@ -1,11 +1,10 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PrayerCard from '../../../components/PrayerCard.astro';
-import { getPublishedItems, getPrayerSnippet } from '../../../lib/directus';
-import type { Prayer } from '../../../lib/directus';
+import { getPrayers, getPrayerSnippet } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  const allPrayers = await getPublishedItems<Prayer>('prayers');
+  const allPrayers = await getPrayers();
 
   return allPrayers.map((prayer) => ({
     params: { id: prayer.id },

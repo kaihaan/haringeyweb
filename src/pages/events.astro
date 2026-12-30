@@ -3,13 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 // import EventCard from '../components/EventCard.astro';
 // import Calendar from '../components/Calendar.astro';
-// import { getPublishedItems, expandRecurringEventsSync } from '../lib/directus';
+// import { getEvents, expandRecurringEventsSync } from '../lib/content';
 // import { getNextOccurrences, formatEventDate } from '../lib/recurrence';
-// import type { Event } from '../lib/directus';
 
-// --- TEMPORARY: Directus event fetching commented out for Ayyam-i-Ha flyer ---
-// Note: filter to public events only — members-only events live behind /members/*.
-// const events = await getPublishedItems<Event>('events', { filter: { is_public: { _eq: true } } });
+// --- TEMPORARY: event listing commented out for Ayyam-i-Ha flyer ---
+// const events = await getEvents();
 // const eventOccurrences = expandRecurringEventsSync(events, getNextOccurrences, formatEventDate, 5);
 ---
 

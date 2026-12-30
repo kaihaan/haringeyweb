@@ -7,16 +7,13 @@
  */
 
 import type { APIRoute } from 'astro';
-import { getPublishedItems, expandRecurringEventsSync, type Event } from '../lib/directus';
+import { getEvents, expandRecurringEventsSync } from '../lib/content';
 import { getNextOccurrences, formatEventDate } from '../lib/recurrence';
 import { generateAllEventsIcs } from '../lib/calendar';
 
 export const GET: APIRoute = async () => {
-  // Fetch published, PUBLIC events only. Members-only events (is_public = false)
-  // are never exposed on the public feed — they live behind /members/*.
-  const events = await getPublishedItems<Event>('events', {
-    filter: { is_public: { _eq: true } },
-  });
+  // Every event in src/content/events is public.
+  const events = await getEvents();
 
   // Expand recurring events to show next 10 occurrences each
   const eventOccurrences = expandRecurringEventsSync(

@@ -2,11 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Hero from '../../../components/Hero.astro';
 import PrayerCard from '../../../components/PrayerCard.astro';
-import { getPublishedItems } from '../../../lib/directus';
-import type { Prayer } from '../../../lib/directus';
+import { getPrayers } from '../../../lib/content';
 
-// Get all published prayers from Directus
-const prayers = await getPublishedItems<Prayer>('prayers');
+const prayers = await getPrayers();
 ---
 
 <BaseLayout title="Prayers" description="Browse prayers from the Baháʼí writings for various occasions and needs.">

@@ -2,15 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import SearchableResources from "../components/SearchableResources";
-import { getPublishedItems } from "../lib/directus";
-import type { Writing, DirectusResource } from "../lib/directus";
+import { getResources } from "../lib/content";
 
-// Fetch writings and resources from Directus
-const writings = await getPublishedItems<Writing>("writings");
-const directusResources = await getPublishedItems<DirectusResource>("resources");
+const allResources = await getResources();
 
 // Transform for SearchableResources component (matches resources.astro pattern)
-const resources = directusResources.map(resource => ({
+const resources = allResources.map(resource => ({
   id: String(resource.id),
   title: resource.title,
   category: resource.category,
