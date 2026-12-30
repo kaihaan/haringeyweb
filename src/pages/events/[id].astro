@@ -1,15 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AddToCalendar from '../../components/AddToCalendar.astro';
-import { getPublishedItems, type Event, type EventOccurrence } from '../../lib/directus';
+import { getEvents, type Event, type EventOccurrence } from '../../lib/content';
 import { getNextOccurrences, formatEventDate, formatRecurrencePattern } from '../../lib/recurrence';
 
 export async function getStaticPaths() {
-  // Only build detail pages for PUBLIC events. Members-only events (is_public =
-  // false) must not be reachable on the public, prerendered site.
-  const events = await getPublishedItems<Event>('events', {
-    filter: { is_public: { _eq: true } },
-  });
+  // Every event in src/content/events is public.
+  const events = await getEvents();
   return events.map((event) => ({
     params: { id: event.id },
     props: { event },
@@ -89,7 +86,7 @@ const recurrenceText = formatRecurrencePattern(event);
           <div class="flex items-start gap-4 mb-6">
             <div class="flex-shrink-0 bg-primary/10 rounded-lg p-4 text-center">
               <div class="text-3xl font-bold text-primary">
-                {occurrence_date.getDate()}
+                {occurrence_date.toLocaleDateString('en-GB', { day: 'numeric', timeZone: 'Europe/London' })}
               </div>
               <div class="text-sm text-primary uppercase">
                 {occurrence_date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'Europe/London' })}
@@ -160,7 +157,7 @@ const recurrenceText = formatRecurrencePattern(event);
               )}
               <div>
                 <dt class="text-sm font-medium text-base-content/50 mb-1">Open to Public</dt>
-                <dd class="text-base-content">{event.is_public ? 'Yes' : 'Members Only'}</dd>
+                <dd class="text-base-content">Yes</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-base-content/50 mb-1">Location</dt>

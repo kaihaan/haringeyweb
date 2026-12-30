@@ -2,13 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import Calendar from "../components/Calendar.astro";
-import { getPublishedItems, expandRecurringEventsSync } from "../lib/directus";
+import { getEvents, getPrayers, expandRecurringEventsSync } from "../lib/content";
 import { getNextOccurrences, formatEventDate } from "../lib/recurrence";
-import type { Event, Prayer } from "../lib/directus";
 
-// Get all published events and prayers from Directus
-const events = await getPublishedItems<Event>("events");
-const prayers = await getPublishedItems<Prayer>("prayers");
+// Get all events and prayers
+const events = await getEvents();
+const prayers = await getPrayers();
 
 // Expand recurring events to show next 5 occurrences each
 const eventOccurrences = expandRecurringEventsSync(

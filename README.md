@@ -53,13 +53,12 @@ A modern, static-first community website for the Haringey Baháʼí Community, b
 │   │   ├── PrayerCard.astro
 │   │   ├── ResourceDownload.astro
 │   │   └── SearchBar.tsx
-│   ├── content/           # Content collections (Markdown & JSON)
-│   │   ├── config.ts     # Content schemas with Zod validation
-│   │   ├── events/       # Event data (JSON)
-│   │   ├── prayers/      # Prayer text (Markdown)
-│   │   ├── writings/     # Sacred writings metadata (JSON)
-│   │   ├── resources/    # Resource files metadata (JSON)
-│   │   └── news/         # News articles (Markdown)
+│   ├── content/           # Site content (see Content below)
+│   │   ├── events/       # One JSON file per event
+│   │   ├── prayers/      # One Markdown file per prayer
+│   │   └── resources/    # One JSON file per resource
+│   ├── content.config.ts  # Content schemas with Zod validation
+│   ├── lib/               # Content loading, recurrence and calendar helpers
 │   ├── layouts/           # Page layouts
 │   │   └── BaseLayout.astro
 │   ├── pages/             # Route pages
@@ -127,6 +126,7 @@ A modern, static-first community website for the Haringey Baháʼí Community, b
 | `npm run build` | Build production site to `./dist/` |
 | `npm run preview` | Preview production build locally |
 | `npm run astro ...` | Run Astro CLI commands |
+| `npm run test:e2e:deployed` | Smoke-test the live site |
 
 ## Technology Stack
 
@@ -134,59 +134,31 @@ A modern, static-first community website for the Haringey Baháʼí Community, b
 - **UI Library**: [React](https://react.dev/) - For interactive components
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS
 - **Language**: [TypeScript](https://www.typescriptlang.org/) - Type safety
-- **CMS**: [Directus](https://directus.io/) - Headless CMS
-- **Database**: [Neon](https://neon.tech/) - Serverless PostgreSQL
+- **Content**: Files in `src/content/`, validated with Astro content collections
 - **Hosting**: [Vercel](https://vercel.com/) - Frontend hosting with automatic deployments
-- **CMS Hosting**: [Render](https://render.com/) - Directus backend hosting
 - **Version Control**: Git
 
-## Phase 2 Complete ✅
+## Content
 
-Phase 2 CMS integration is now complete:
+All content is kept as files in this repository under `src/content/`. There is no CMS and no database, and the site needs no environment variables to build.
 
-1. **✅ Directus CMS Setup**
-   - PostgreSQL database configured on Neon
-   - Directus deployed on Render
-   - Prayers collection schema created and configured
-   - Public API permissions configured
+| Content | Folder | Format |
+|---------|--------|--------|
+| Events | `src/content/events/` | One JSON file per event |
+| Prayers | `src/content/prayers/` | One Markdown file per prayer; the prayer text is the body |
+| Resources | `src/content/resources/` | One JSON file per resource |
 
-2. **✅ API Integration**
-   - Directus API client implemented in `src/lib/directus.ts`
-   - Prayers page migrated to fetch from Directus
-   - Helper functions for data fetching and display
+To add or change content, add or edit a file and merge it to `main`; Vercel rebuilds the site. Each file is checked against the schemas in `src/content.config.ts` during the build, so a malformed file fails the build instead of publishing a broken page.
 
-3. **✅ Deployment & Automation**
-   - Environment variables configured in Vercel
-   - Automatic deployments from GitHub
-   - Webhook configured: content publish → automatic site rebuild
-   - Build tested and verified
-
-## Phase 2 Documentation
-
-- **DIRECTUS_SCHEMA.md** - Complete schema documentation for all collections
-- **DIRECTUS_CONFIGURATION_GUIDE.md** - Step-by-step setup instructions
-- **EDITOR_GUIDE.md** - User guide for content editors
-- **DEPLOYMENT.md** - Deployment and update procedures
-
-## Environment Variables
-
-Create a `.env` file with:
-
-```env
-PUBLIC_DIRECTUS_URL=https://haringey-directus.onrender.com
-DIRECTUS_TOKEN=your-static-api-token
-```
-
-**Note**: Copy `.env.example` and fill in your values.
+- Event times are written in UTC with a trailing `Z` (for example `2026-07-09T11:00:00Z`) and are always shown in UK time.
+- Everything in `src/content/` is public. Do not add members-only material.
 
 ## Next Steps (Phase 3)
 
 Future enhancements:
 
-1. **Expand CMS Collections**
-   - Migrate events, writings, resources, news to Directus
-   - Add pages collection for static content management
-   - Create site settings singleton
+1. **Community authoring**
+   - A simple service that lets community members add and edit events
 
 2. **Additional Features**
    - Integrate Pagefind for site-wide search

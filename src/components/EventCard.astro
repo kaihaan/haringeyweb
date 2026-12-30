@@ -1,5 +1,5 @@
 ---
-import type { EventOccurrence } from '../lib/directus';
+import type { EventOccurrence } from '../lib/content';
 import { formatRecurrencePattern } from '../lib/recurrence';
 import AddToCalendar from './AddToCalendar.astro';
 
@@ -33,7 +33,7 @@ const recurrenceText = formatRecurrencePattern(event);
   <div class="flex items-start gap-4">
     <div class="flex-shrink-0 bg-primary/10 rounded-lg p-3 text-center min-w-[70px]">
       <div class="text-2xl font-bold text-primary">
-        {startDate.getDate()}
+        {startDate.toLocaleDateString('en-GB', { day: 'numeric', timeZone: 'Europe/London' })}
       </div>
       <div class="text-sm text-primary uppercase">
         {startDate.toLocaleDateString('en-GB', { month: 'short', timeZone: 'Europe/London' })}

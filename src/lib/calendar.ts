@@ -5,7 +5,7 @@
  * Supports Google Calendar, Outlook, and universal ICS format.
  */
 
-import type { EventOccurrence } from './directus';
+import type { EventOccurrence } from './content';
 
 /**
  * Format date for Google Calendar URL (YYYYMMDDTHHmmssZ)
@@ -166,9 +166,6 @@ function buildVevent(occurrence: EventOccurrence): string {
     `DESCRIPTION:${escapeIcsText(event.description || '')}`,
     `LOCATION:${escapeIcsText(event.location || '')}`,
   ];
-  if (event.status === 'cancelled') {
-    lines.push('STATUS:CANCELLED');
-  }
   lines.push('END:VEVENT');
   return lines.join('\r\n');
 }
