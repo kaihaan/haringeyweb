@@ -9,8 +9,6 @@
  *   VERCEL_AUTOMATION_BYPASS_SECRET   Optional. If the deployment has Vercel Deployment
  *                                     Protection on, set this to the "Protection Bypass for
  *                                     Automation" secret so the test can reach protected routes.
- *   MEMBER_FEED_TOKEN                 Optional. A real member's feed_token. If set, the test also
- *                                     asserts the personal feed returns a valid members calendar.
  *
  * Examples:
  *   DEPLOY_URL=https://haringeybahai.org.uk npm run test:e2e:deployed
@@ -19,7 +17,6 @@
 
 const BASE = (process.env.DEPLOY_URL || 'https://haringeybahai.org.uk').replace(/\/$/, '');
 const BYPASS = process.env.VERCEL_AUTOMATION_BYPASS_SECRET || '';
-const MEMBER_FEED_TOKEN = process.env.MEMBER_FEED_TOKEN || '';
 
 const headers = BYPASS ? { 'x-vercel-protection-bypass': BYPASS } : {};
 
@@ -58,31 +55,14 @@ async function main() {
   assertType('/events.ics', pub, 'text/calendar');
   pub.body.startsWith('BEGIN:VCALENDAR') ? ok('/events.ics is a valid VCALENDAR') : bad('/events.ics is not a VCALENDAR');
 
-  // 3. Members gate.
-  console.log('3. Members area gate');
-  const login = await get('/members/login');
-  assertType('/members/login', login, 'text/html');
-  const gated = await get('/members/events');
-  gated.status === 302 && /\/members\/login/.test(gated.location)
-    ? ok('/members/events redirects unauthenticated users to login')
-    : bad(`/members/events did not gate (status ${gated.status}, location "${gated.location}")`);
-
-  // 4. Feed endpoint is alive and fails safe on a bogus token.
-  console.log('4. Members feed endpoint');
-  const badFeed = await get('/members/feed/definitely-not-a-real-token.ics', { redirect: 'follow' });
-  badFeed.status === 404
-    ? ok('unknown feed token → 404 (fails safe, no 500)')
-    : bad(`unknown feed token → ${badFeed.status} (expected 404)`);
-
-  // 5. Optional: real member feed happy-path (only if a token is provided).
-  if (MEMBER_FEED_TOKEN) {
-    console.log('5. Members feed happy-path (MEMBER_FEED_TOKEN provided)');
-    const feed = await get(`/members/feed/${MEMBER_FEED_TOKEN}.ics`, { redirect: 'follow' });
-    assertType('members feed', feed, 'text/calendar');
-    feed.body.includes('BEGIN:VCALENDAR') ? ok('members feed is a valid VCALENDAR') : bad('members feed is not a VCALENDAR');
-    feed.body.includes('TZID=Europe/London') ? ok('members feed carries Europe/London timezone') : bad('members feed missing TZID=Europe/London');
-  } else {
-    console.log('5. Members feed happy-path — skipped (set MEMBER_FEED_TOKEN to enable)');
+  // 3. The members' area was removed (2026-12-30). Its routes must be gone,
+  //    not left behind as a login form or an open feed.
+  console.log('3. Members area is removed');
+  for (const path of ['/members/login', '/members/events', '/members/feed/not-a-real-token.ics']) {
+    const res = await get(path, { redirect: 'follow' });
+    res.status === 404
+      ? ok(`${path} returns 404`)
+      : bad(`${path} still answers (status ${res.status})`);
   }
 
   console.log(`\n${failed ? '❌' : '✅'} ${passed} passed, ${failed} failed`);
