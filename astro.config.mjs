@@ -7,11 +7,8 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 //
-// The site is static-first: `output: 'static'` (the default) keeps every public
-// page prerendered at build time. The Vercel adapter only comes into play for the
-// small set of members-only routes that opt into on-demand rendering with
-// `export const prerender = false` (see src/pages/members/*). Those become Vercel
-// serverless functions so they can read a session cookie / feed token at request time.
+// The site is static: every page is prerendered at build time. The Vercel adapter
+// is kept so on-demand routes can be added later without a config change.
 export default defineConfig({
   site: 'https://haringeybahai.org.uk',
   adapter: vercel(),
